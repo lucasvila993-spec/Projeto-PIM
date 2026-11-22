@@ -1,10 +1,12 @@
-# Mantem o banco acordado: o plano gratis do Supabase pausa o projeto depois de 7 dias sem acesso.
-# A cada 3 dias, esta acao le a ocupacao publica da semana (a mesma leitura que a landing faz).
+# Mantem o banco acordado: o plano gratis do Supabase pausa o projeto que recebe poucas consultas na semana.
+# A documentacao pede "algumas consultas por dia", entao esta acao roda duas vezes por dia
+# e le tres vezes a ocupacao publica da semana (a mesma leitura que a tela de login faz).
 name: Manter o banco ativo
 
 on:
   schedule:
-    - cron: "0 12 */3 * *"
+    - cron: "17 11 * * *"
+    - cron: "47 22 * * *"
   workflow_dispatch:
 
 permissions:
@@ -16,8 +18,11 @@ jobs:
     steps:
       - name: Ler a agenda publica no Supabase
         run: |
-          curl -sf -X POST "https://hfeppfkzegclsnxfsczv.supabase.co/rest/v1/rpc/estado_publico" \
-            -H "apikey: sb_publishable_JXosdkJL2xkzSpnpGpce6g_j85yYLBf" \
-            -H "Content-Type: application/json" \
-            -d '{}' -o /dev/null
+          for i in 1 2 3; do
+            curl -sf --retry 3 --retry-delay 20 -X POST "https://hfeppfkzegclsnxfsczv.supabase.co/rest/v1/rpc/estado_publico" \
+              -H "apikey: sb_publishable_JXosdkJL2xkzSpnpGpce6g_j85yYLBf" \
+              -H "Content-Type: application/json" \
+              -d '{}' -o /dev/null
+            sleep 5
+          done
           echo "Banco respondeu."
