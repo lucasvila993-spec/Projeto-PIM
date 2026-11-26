@@ -256,6 +256,19 @@
   .slot .nome { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .slot small { display: block; font-weight: 500; font-size: .74rem; opacity: .85; }
   .slot.busy:hover { filter: brightness(1.08); }
+  /* situacao da consulta: agendada so tem o contorno, confirmada e preenchida, compareceu ganha o selo verde */
+  .slot.busy small { display: inline-flex; align-items: center; gap: 6px; margin-top: 3px; opacity: 1; }
+  .slot.busy small::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; }
+  .slot.busy.s0 { background: var(--superficie); color: var(--tinta); border: 2px solid var(--tinta); }
+  .slot.busy.s0 small { color: var(--tinta-2); }
+  .slot.busy.s0 small::before { border: 1.5px solid currentColor; }
+  .slot.busy.s1 small { color: var(--ouro-claro); font-weight: 600; }
+  .slot.busy.s1 small::before { background: currentColor; }
+  .slot.busy.s2 small { padding: 1px 8px 1px 6px; border-radius: 99px; background: #DDF1E3; color: #1F5E36; font-weight: 600; }
+  .slot.busy.s2 small::before { content: "✓"; width: auto; height: auto; font-size: .8rem; line-height: 1; }
+  .slot.busy.soc.s0 { background: var(--superficie); color: var(--ouro-texto); border: 2px solid var(--ouro); }
+  .slot.busy.soc.s0 small { color: var(--ouro-texto); }
+  .slot.busy.soc.s1 small { color: var(--tinta); }
   .slot.faltou { background: var(--perigo-suave); color: var(--perigo); border: 1px dashed var(--perigo); }
   .slot.faltou .nome { text-decoration: line-through; }
 
@@ -431,6 +444,9 @@
         <span><i style="background:var(--ouro-suave)"></i>Reservado ao social</span>
         <span><i style="background:var(--part)"></i>Particular</span>
         <span><i style="background:var(--ouro)"></i>Social</span>
+        <span><i style="background:var(--superficie);border:2px solid var(--tinta)"></i>Agendada</span>
+        <span><i style="background:var(--tinta);border-color:var(--tinta)"></i>Confirmada</span>
+        <span><i style="background:#DDF1E3;border-color:#1F5E36"></i>Compareceu</span>
         <span><i style="background:var(--perigo-suave);border:1px dashed var(--perigo)"></i>Faltou</span>
       </div>
     </div>
@@ -773,7 +789,7 @@ function renderAgenda() {
       const quando = `${DIAS[d]} às ${hora(h)}h`;
       if (id) {
         const p = buscarPaciente(id), nome = p ? esc(p.nome) : 'ocupado', sit = presenca[profAtual][d][h];
-        const cls = sit === FALTOU ? ' faltou' : (p && p.social ? ' soc' : '');
+        const cls = sit === FALTOU ? ' faltou' : (p && p.social ? ' soc' : '') + ` s${sit}`;
         html += `<td><button class="slot busy${cls}" data-d="${d}" data-h="${h}" aria-label="${quando}: ${nome}, ${SITUACOES[sit]}"><span class="nome">${nome}</span><small>${SITUACOES[sit]}</small></button></td>`;
       } else {
         html += `<td><button class="slot${social ? ' res' : ''}" data-d="${d}" data-h="${h}" aria-label="${quando}: livre${social ? ', reservado ao social' : ''}">livre</button></td>`;
